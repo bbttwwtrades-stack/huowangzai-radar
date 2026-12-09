@@ -11,7 +11,8 @@
 # 可自由新增主題（key 名稱即為 GitHub Issue 的 label 名稱）
 # 每個主題最多建議 3~5 組關鍵字（過多會消耗更多 API 配額）
 topics:
-  # 作者：門檻放很低，幾乎有新影片就記錄
+  # 2026-12-10 凡爸改版：要有質感，不能只因為熱。以好頻道、好講者為主，關鍵字只留精準詞。
+  # 作者／好頻道：門檻低，有新片就收（還要過下面的質感過濾）
   authors:
     label: authors
     threshold_fast: {hours: 48, views: 1000}
@@ -21,43 +22,72 @@ topics:
       - 蔡宇哲
       - 宋晏仁
       - 初日會客室
-  # 心理專家：醫師、心理師
-  experts:
-    label: experts
-    threshold_fast: {hours: 48, views: 5000}
-    threshold_slow: {days: 7, views: 20000}
-    keywords:
-      - 黃琮寧
       - 周慕姿
-      - 心理師
-      - 情緒勒索
+      - 黃瑽寧
+      - 劉軒
+      - 洪仲清
   books:
     label: books
     threshold_fast: {hours: 48, views: 5000}
-    threshold_slow: {days: 7, views: 20000}
+    threshold_slow: {days: 7, views: 10000}
     keywords:
       - 好書推薦
-      - 說書
       - 讀書心得
-      - 好書分享
+      - 文森說書
+      - 千芸說書
+      - 閱部客
   mindset:
     label: mindset
+    threshold_fast: {hours: 48, views: 10000}
+    threshold_slow: {days: 7, views: 30000}
     keywords:
       - 心靈成長
-      - 自我成長
       - 自我覺察
-      - 正念
-  life:
-    label: life
+      - 自我成長
+      - 哇賽心理學
+      - 原生家庭
+  # 交易心法（凡爸 2026-12-10：交易類好片也可以分享；個股、盤勢、明牌用下面的排除字擋掉）
+  trading:
+    label: trading
+    threshold_fast: {hours: 48, views: 5000}
+    threshold_slow: {days: 7, views: 10000}
     keywords:
-      - 人生哲學
-      - 思維模式
-      - 人生建議
+      - 交易心理
+      - 交易心法
+      - 投資心法
 
 # ── 標題語言過濾 ──────────────────────────────────────────────────────────────
 # true：只保留繁體中文標題（排除日文、簡體與其他語言）
 filter:
   traditional_chinese_only: true
+  # 影片至少 5 分鐘（排除直式短影音）
+  min_minutes: 5
+  # 按讚數／觀看數至少 1.5%
+  min_like_ratio: 0.015
+  # 標題有粵語用字（嘅、咁、唔…）就排除
+  no_cantonese: true
+  # 標題或頻道名含這些字就排除：八卦談話節目、短劇、宗教命理、開箱、個股盤勢與時事
+  block_words:
+    - 新聞挖挖哇
+    - 短劇
+    - 開箱
+    - 算命
+    - 風水
+    - 塔羅
+    - 星座
+    - 法師
+    - 佛法
+    - 選股
+    - 飆股
+    - 個股
+    - 盤勢
+    - 盤後
+    - 明牌
+    - 漲停
+    - 台積電
+    - 聯發科
+    - 川湖
+    - 寶傑
 
 # ── 搜尋參數 ──────────────────────────────────────────────────────────────────
 search:
@@ -81,7 +111,7 @@ viral:
   # 成長條件：上次記錄到現在，觀看數成長率超過此值 → 判定為爆款
   # 1.0 = 100%（觀看數翻倍）；0.5 = 50% 成長
   # 改為每天執行後，0.5 約略對應原本每 6 小時成長 100% 的敏感度
-  growth_rate: 0.5
+  growth_rate: null
 
 # ── API 配額保護 ──────────────────────────────────────────────────────────────
 quota:

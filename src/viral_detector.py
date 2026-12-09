@@ -58,7 +58,8 @@ def is_viral(
         )
 
     # 成長條件：本次與上次記錄相比，成長率超過閾值
-    if growth_rate is not None and growth_rate >= config.GROWTH_RATE_THRESHOLD:
+    if (config.GROWTH_RATE_THRESHOLD is not None and growth_rate is not None
+            and growth_rate >= config.GROWTH_RATE_THRESHOLD):
         pct = int(growth_rate * 100)
         views_fmt = _fmt_views(view_count)
         return (
@@ -95,3 +96,26 @@ def is_traditional_chinese(title: str) -> bool:
     simp = sum(1 for ch in title if ch in _SIMP_ONLY)
     trad = sum(1 for ch in title if ch in _TRAD_ONLY)
     return simp == 0 or simp < trad
+
+
+# ── 質感過濾 ──────────────────────────────────────────────────────────────────
+_CANTONESE = re.compile(r"[嘅咁唔冇喺嘢佢啲咗嚟乜噉睇嗰啱咩]")
+
+
+def quality_reject(video: dict[str, Any]) -> str:
+    """不合質感條件時回傳原因（給 log 看），合格回傳空字串。"""
+    title = video.get("title", "")
+    text = title + " " + video.get("channel_title", "")
+    if config.FILTER_MIN_MINUTES and video.get("duration_sec", 0) < config.FILTER_MIN_MINUTES * 60:
+        return "太短"
+    if "#shorts" in title.lower():
+        return "Shorts"
+    if config.FILTER_NO_CANTONESE and _CANTONESE.search(title):
+        return "粵語"
+    for w in config.FILTER_BLOCK_WORDS:
+        if w and w in text:
+            return f"排除字：{w}"
+    views = video.get("view_count", 0)
+    if config.FILTER_MIN_LIKE_RATIO and views and video.get("like_count", 0) / views < config.FILTER_MIN_LIKE_RATIO:
+        return "按讚率低"
+    return ""

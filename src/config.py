@@ -53,10 +53,22 @@ SEARCH_MAX_RESULTS: int = _search.get("max_results", 25)
 _viral = _cfg.get("viral", {})
 THRESHOLD_FAST: dict = _viral.get("threshold_fast", {"hours": 48, "views": 50_000})
 THRESHOLD_SLOW: dict = _viral.get("threshold_slow", {"days": 7, "views": 500_000})
-GROWTH_RATE_THRESHOLD: float = _viral.get("growth_rate", 0.5)
+# 設成 null（None）就關掉成長率條件，只看觀看門檻
+GROWTH_RATE_THRESHOLD: float | None = _viral.get("growth_rate", 0.5)
 
 # ── 標題語言過濾 ──────────────────────────────────────────────────────────────
-FILTER_TRADITIONAL_CHINESE_ONLY: bool = _cfg.get("filter", {}).get("traditional_chinese_only", True)
+_filter = _cfg.get("filter", {})
+FILTER_TRADITIONAL_CHINESE_ONLY: bool = _filter.get("traditional_chinese_only", True)
+
+# ── 質感過濾（2026-12 凡爸：不能只因為熱就挑）────────────────────────────────
+# 影片至少幾分鐘（排除直式短影音 Shorts）
+FILTER_MIN_MINUTES: float = _filter.get("min_minutes", 0)
+# 按讚數／觀看數至少多少（0.015 = 1.5%）
+FILTER_MIN_LIKE_RATIO: float = _filter.get("min_like_ratio", 0)
+# 標題有粵語用字就排除
+FILTER_NO_CANTONESE: bool = _filter.get("no_cantonese", False)
+# 標題或頻道名含這些字就排除
+FILTER_BLOCK_WORDS: list[str] = _filter.get("block_words", []) or []
 
 # ── 配額保護 ──────────────────────────────────────────────────────────────────
 MAX_UNITS_PER_RUN: int = _cfg.get("quota", {}).get("max_units_per_run", 3_000)

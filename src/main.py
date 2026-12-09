@@ -10,7 +10,7 @@ from . import config, tracker
 from .analyzer import analyze_video
 from .issue_manager import IssueManager
 from .transcript import get_transcript
-from .viral_detector import is_traditional_chinese, is_viral
+from .viral_detector import is_traditional_chinese, is_viral, quality_reject
 from .youtube_client import QuotaExceededError, YouTubeClient
 
 logging.basicConfig(
@@ -86,6 +86,11 @@ def main() -> None:
 
             # 只保留繁體中文標題（排除日文、簡體與其他語言）
             if config.FILTER_TRADITIONAL_CHINESE_ONLY and not is_traditional_chinese(video["title"]):
+                continue
+
+            why_not = quality_reject(video)
+            if why_not:
+                logger.info("略過 %s（%s）：%s", video_id, why_not, video["title"][:40])
                 continue
 
             growth_rate = tracker.get_growth_rate(video_id, view_count, tracking_data)

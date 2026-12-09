@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -146,9 +147,19 @@ def _normalize_video(item: dict[str, Any]) -> dict[str, Any]:
             snippet.get("thumbnails", {}).get("high", {}).get("url", "")
             or snippet.get("thumbnails", {}).get("default", {}).get("url", "")
         ),
+        "duration_sec": _iso_duration_sec(item.get("contentDetails", {}).get("duration", "")),
         "view_count": int(stats.get("viewCount") or 0),
         "like_count": int(stats.get("likeCount") or 0),
         "comment_count": int(stats.get("commentCount") or 0),
         "url": f"https://www.youtube.com/watch?v={video_id}",
         "channel_url": f"https://www.youtube.com/channel/{snippet.get('channelId', '')}",
     }
+
+
+def _iso_duration_sec(text: str) -> int:
+    """把 YouTube 的 ISO 8601 長度（例如 PT1H2M3S）換成秒數；看不懂回傳 0。"""
+    m = re.fullmatch(r"P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", text or "")
+    if not m:
+        return 0
+    d, h, mi, se = (int(x or 0) for x in m.groups())
+    return d * 86400 + h * 3600 + mi * 60 + se
